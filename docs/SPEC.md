@@ -1,30 +1,33 @@
-# DSH Remote Control — 设计说明（v0.1）
+# DSH Remote Control — architecture and security notes
 
-## 目标
-手机通过浏览器接管 Harness：局域网优先直连，二期用花生壳映射公网并生成二维码；桌面端在被接管时显示遮罩，手机可一键锁定电脑。
+This document replaces the original v0.1 design draft. It describes the published **v0.3.0** release; older text about a 花生壳 (PeanutHull) tunnel is superseded by the bundled Cloudflare tunnel shipped in v0.2.0+.
 
-## 一期范围（LAN）
-1. 插件在 `0.0.0.0:7466` 启动本地服务，反向代理到 `127.0.0.1:62186`；
-2. 认证：插件用 `ctx.connection.authenticatedUrl()` 取得带 token 的本机地址，向本机换取 dsh-auth cookie，代理时注入；代理改写 Host/Origin 为 127.0.0.1:62186；
-3. 手机端：代理注入移动样式（隐藏桌宠/实时条）与浮动条（解锁码、锁定电脑、断开）；
-4. 桌面端：客户端插件全屏遮罩，手机连接后显示，输入解锁码解除；
-5. 解锁码：配对时生成共享密钥；手机端按 TOTP（60s）计算；桌面本地校验（±5 分钟窗口），离线可用；
-6. 一键锁屏：手机端调用插件接口 → host 执行 `rundll32.exe user32.dll,LockWorkStation`；
-7. 停止：关闭开关 / Harness 退出 / 闲置超时，服务停止、遮罩解除。
+## What it does
 
-## 二期范围（花生壳）
-- 设置里填花生壳映射域名，映射到本机 7466；
-- 插件检测公网地址连通性，把域名包装成二维码显示在桌面与手机；
-- 验证码逻辑与一期完全一致（同一共享密钥）。
+- Runs a local HTTP proxy (default port **7466**) and exposes a phone UI for DeepSeek Harness.
+- Provides two access modes: local LAN and remote through the bundled Cloudflare quick tunnel (`bin/cloudflared.exe`).
+- Lets the phone pair via QR code, unlock the desktop with a time-based code, lock the PC, browse workspace files and receive voice alerts.
+- Shows a full-window takeover mask on the desktop while a phone is connected.
 
-## 安全
-- 默认关闭；启动需用户在设置里显式开启；
-- 配对码一次性，配对后存共享密钥；
-- 解锁码只显示在手机，桌面不显示；
-- 遮罩只作用于 Harness 窗口，系统级安全依赖锁屏；
-- 代理仅注入本机认证，不暴露 Harness token 给手机。
+## Authentication and boundaries
 
-## 非目标
-- 不改 Harness 核心；
-- 不做系统级键盘锁/绝对只读；
-- 一期不做账号体系与云中转。
+- Disabled by default; the user must explicitly enable the plugin in configuration.
+- Pairing is protected by a one-time code; after pairing, a shared secret is stored locally.
+- The unlock code is shown on the phone only and validated locally with a ±5 minute TOTP window.
+- The desktop applies a Harness-window mask, not a system-level keyboard lock. System security still depends on the OS lock screen.
+- The proxy injects local authentication for the loopback Harness instance. The phone must not receive the Harness API token directly.
+- The service is not a sandbox. Do not expose it to untrusted networks beyond the mechanisms described above.
+
+## State and lifecycle
+
+- State is kept locally under `%USERPROFILE%\.dsh\dsh-remote-control\`.
+- The connection persists across short interruptions; v0.3.0 adds sleep prevention, resume after restart and tunnel auto-reconnect.
+- Stopping the plugin, disabling the service or idle timeout stops the local service and removes the mask.
+
+## Known compatibility gap
+
+The published v0.3.0 build uses `connection.authenticatedUrl`, which was present in DSH 0.2.x but was removed in DSH 0.3.0. The build has not been verified against DSH 0.3.x. A newer local 0.4.x source tree exists but is not yet part of this repository; do not assume the GitHub 0.3.0 release works on DSH 0.3 without checking.
+
+## Third-party binary
+
+`bin/cloudflared.exe` is the Cloudflare Tunnel client, licensed under the Apache License 2.0. See `docs/THIRD-PARTY-NOTICES.md` and the included licence text for attribution and the upstream source link. The binary reports a locally built pseudo-version ending in `+dirty`; verify the exact provenance before redistributing a new build.
