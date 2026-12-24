@@ -1,73 +1,106 @@
-[English](README.md) | **简体中文** | [个人网站](https://zhirai.cloud)
-
 # DSH 远程控制
 
-用手机浏览器接管 DeepSeek Harness 桌面端：扫码配对、用动态解锁码解锁桌面、一键锁屏、浏览工作区文件并接收语音提示。
+用手机控制 DeepSeek Harness：扫码配对、局域网或隧道、桌面遮罩。
 
-**状态：** BETA · **最新 Release：** [v0.3.0](https://github.com/zhirai-tech/dsh-remote-control/releases/tag/v0.3.0) · **许可证：** 专有（UNLICENSED）
+<p>
+  <a href="https://zhirai.cloud/#work/dsh-remote-control"><img src="https://img.shields.io/badge/project-zhirai.cloud-0b7285" alt="project"></a>
+  <a href="https://github.com/zhirai-tech/dsh-remote-control/releases"><img src="https://img.shields.io/badge/version-v0.3.0-2f9e44" alt="version"></a>
+  <img src="https://img.shields.io/badge/license-Custom-868e96" alt="license">
+  <img src="https://img.shields.io/badge/access-free-1971c2" alt="access">
+</p>
 
-> **兼容性说明：** 公开的 v0.3.0 构建面向 DeepSeek Harness 0.2.x，使用 `connection.authenticatedUrl` API。DSH 0.3 已移除该 API，因此尚未验证与本机 DSH 0.3.x 的兼容性。本地存在更新的 0.4.x 源码树，但尚未进入本仓库。
+> 项目主页：https://zhirai.cloud/#work/dsh-remote-control · [更新记录](https://github.com/zhirai-tech/dsh-remote-control/releases) · [English](README.md)
 
-## 功能
+在电脑上跑 Harness，人不在跟前时用手机接管：扫码配对，走局域网直连或者自带的 Cloudflare 隧道。
 
-- 局域网（直连）与公网访问（内置 Cloudflare 隧道）
-- 手机浏览器扫码配对；连接期间桌面显示接管遮罩
-- 基于时间的动态解锁码（TOTP），配对密钥一次性生成
-- 手机端一键锁定电脑、浏览工作区文件
-- 语音提醒、授权语音/振动、手机 Wake Lock
-- 防休眠、隧道自动重连（v0.3.0）
+连上后电脑端窗口会盖上遮罩，手机可以一键锁屏；解锁用一次性的 TOTP 动态码。
+
+## 功能特性
+
+- 局域网直连与 Cloudflare 隧道两种接入
+- 二维码配对，连接后桌面显示接管遮罩
+- TOTP 限时解锁码，配对密钥只用一次
+- 手机端一键锁屏与工作区文件浏览
+- 语音提醒、授权语音与震动、手机 Wake Lock
+- 防休眠与隧道自动重连（v0.3.0）
 
 ## 环境要求
 
-- DeepSeek Harness 0.2.x（v0.3.0；见上方兼容性说明）
-- 锁屏/桌面遮罩功能需要 Windows 桌面
-- 同一局域网内的手机浏览器，或可用的 Cloudflare 隧道
-- 仓库内置 `bin/cloudflared.exe`，见[第三方声明](docs/THIRD-PARTY-NOTICES.zh-CN.md)
+| 项 | 要求 |
+| --- | --- |
+| 支持平台 | Windows / DeepSeek Harness |
+| 技术栈 | Node.js / Cloudflare Tunnel |
+| DeepSeek Harness | 0.2.x（v0.3.0 构建；0.3.x 尚未验证） |
+| 系统 | Windows 桌面（锁屏和遮罩功能需要） |
+| 手机 | 与电脑同局域网的浏览器，或者可用的隧道 |
+| 内置依赖 | 仓库自带 bin/cloudflared.exe |
 
 ## 安装
 
-```bash
-dsh plugin --profile <profile> add github:zhirai-tech/dsh-remote-control#v0.3.0
-```
+1. **装插件**
 
-然后重启你使用的 `profile`。本地克隆安装：
+   ```bash
+   dsh plugin --profile <profile> add github:zhirai-tech/dsh-remote-control#v0.3.0
+   ```
 
-```bash
-dsh plugin --profile <profile> add "file:<本仓库绝对路径>"
-dsh <profile> --no-open
-```
+2. **从本地目录装（可选）**
 
-重启后在插件设置中**手动启用**，选择本地或远程模式，用手机浏览器扫描插件显示的二维码。服务默认监听端口 7466。
+   ```bash
+   dsh plugin --profile <profile> add "file:<仓库绝对路径>"
+   dsh <profile> --no-open
+   ```
 
-## 安全
+3. **启用插件** — 重启 profile 后进设置，手动启用，选本地或远程模式。
 
-- 默认关闭，只有用户在设置中启用后才启动。
-- 配对码一次性；配对后保存共享密钥。
-- 解锁码只显示在手机，不在桌面显示。
-- 遮罩只作用于 Harness 窗口，系统级安全仍依赖系统锁屏。
-- 代理只注入本机认证，不会把 Harness API token 暴露给手机。
+4. **扫码连接** — 用手机浏览器扫插件显示的二维码。服务默认监听 7466 端口。
 
-## 已知限制
+## 使用
 
-- 已发布的 v0.3.0 尚未验证 DSH 0.3.x 兼容性（见上）。
-- 桌面遮罩不是系统级键盘锁或安全沙箱。
-- 远程模式需要能访问 Cloudflare 的网络；内置 quick tunnel 不需要账户或付费套餐。
-- 当前仓库快照尚未包含真实界面截图。
+- 不想自己编译：直接下 [发布包](https://github.com/zhirai-tech/dsh-remote-control/releases/download/v0.3.0/dsh-remote-control-0.3.0.zip)
+- 运行环境：Windows / DeepSeek Harness
+- 用手机浏览器扫插件显示的二维码。服务默认监听 7466 端口。
 
-## 文档与许可
+## 常见问题
 
-- [架构与安全说明](docs/SPEC.md)
-- [版本记录](CHANGELOG.md)
-- [第三方声明](docs/THIRD-PARTY-NOTICES.zh-CN.md)
+**Q：安全性怎么保证？**
 
-这是专有分发构建，不是开源仓库。详见 [LICENSE](LICENSE)；未经书面许可，不得复制、修改或再分发。
+插件默认关闭，要手动启用；配对码一次性，配完只存共享密钥；解锁码显示在手机上而不是电脑上；代理会注入本地鉴权，不会把 Harness 的 API token 交给手机。
 
----
+**Q：桌面遮罩等于系统锁屏吗？**
 
-## 作者与联系方式
+不等于。遮罩只盖住 Harness 窗口，系统级保护还得靠 Windows 自己的锁屏。
 
-**ZHIRAI · 智睿科技 · 独立开发者**
+**Q：远程模式要付费吗？**
 
-- 个人网站：[zhirai.cloud](https://zhirai.cloud)
-- GitHub：[github.com/zhirai-tech](https://github.com/zhirai-tech)
-- 邮箱：[xtang3125@gmail.com](mailto:xtang3125@gmail.com)
+不用。自带的 quick tunnel 不要求 Cloudflare 账号或付费套餐，但需要能出网。
+
+**Q：支持 Harness 0.3.x 吗？**
+
+这个发布构建只在 0.2.x 上验证过，0.3.x 的兼容性还没测。
+
+## 更新记录
+
+| 版本 | 日期 | 内容 |
+| --- | --- | --- |
+| `v0.3.0` | 2026-12-17 | 防休眠与隧道自动重连 |
+| `v0.2.6` | 2026-12-03 | TOTP 解锁码有效期改为 60 秒 |
+
+完整记录见 [Releases](https://github.com/zhirai-tech/dsh-remote-control/releases)。
+
+## 已知问题
+
+- 只在 Harness 0.2.x 上验证过，0.3.x 未测
+
+## 许可
+
+Custom (see LICENSE)
+
+## 作者与联系
+
+智睿工作室（ZHIRAI Studio）· <https://zhirai.cloud> · [全部作品](https://zhirai.cloud/#works)
+
+## 更多文档
+
+- [docs/SPEC.md](docs/SPEC.md)
+- [docs/THIRD-PARTY-NOTICES.md](docs/THIRD-PARTY-NOTICES.md)
+- [CHANGELOG.md](CHANGELOG.md)
