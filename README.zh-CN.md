@@ -101,6 +101,7 @@ Custom (see LICENSE)
 
 ## 更多文档
 
+- [STANDARD.md](STANDARD.md)
 - [docs/SPEC.md](docs/SPEC.md)
 - [docs/THIRD-PARTY-NOTICES.md](docs/THIRD-PARTY-NOTICES.md)
 - [CHANGELOG.md](CHANGELOG.md)
