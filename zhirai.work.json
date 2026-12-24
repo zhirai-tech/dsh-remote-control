@@ -1,0 +1,192 @@
+{
+  "schema": "zhirai.work/1",
+  "slug": "dsh-remote-control",
+  "order": 10,
+  "name": {
+    "zh": "DSH 远程控制",
+    "en": "DSH Remote Control"
+  },
+  "category": {
+    "zh": "工具",
+    "en": "Tool"
+  },
+  "version": "0.3.0",
+  "status": "maintained",
+  "license": "Custom (see LICENSE)",
+  "tagline": {
+    "zh": "用手机控制 DeepSeek Harness：扫码配对、局域网或隧道、桌面遮罩。",
+    "en": "Control DeepSeek Harness from a phone: QR pairing, LAN or tunnel, desktop takeover mask."
+  },
+  "intro": {
+    "zh": [
+      "在电脑上跑 Harness，人不在跟前时用手机接管：扫码配对，走局域网直连或者自带的 Cloudflare 隧道。",
+      "连上后电脑端窗口会盖上遮罩，手机可以一键锁屏；解锁用一次性的 TOTP 动态码。"
+    ],
+    "en": [
+      "Harness runs on the desktop; when you are away you take over from a phone: scan a QR code and connect over the LAN or through the bundled Cloudflare tunnel.",
+      "Once connected the desktop window is covered by a mask and the phone can lock it with one tap; unlocking uses a one-time TOTP code."
+    ]
+  },
+  "features": {
+    "zh": [
+      "局域网直连与 Cloudflare 隧道两种接入",
+      "二维码配对，连接后桌面显示接管遮罩",
+      "TOTP 限时解锁码，配对密钥只用一次",
+      "手机端一键锁屏与工作区文件浏览",
+      "语音提醒、授权语音与震动、手机 Wake Lock",
+      "防休眠与隧道自动重连（v0.3.0）"
+    ],
+    "en": [
+      "LAN direct and Cloudflare tunnel access",
+      "QR pairing, takeover mask on the desktop once connected",
+      "TOTP time-limited unlock codes, pairing secret used once",
+      "One-tap lock and workspace file browsing on the phone",
+      "Voice alerts, haptics, phone Wake Lock",
+      "Sleep prevention and tunnel auto-reconnect (v0.3.0)"
+    ]
+  },
+  "requirements": {
+    "zh": [
+      [
+        "DeepSeek Harness",
+        "0.2.x（v0.3.0 构建；0.3.x 尚未验证）"
+      ],
+      [
+        "系统",
+        "Windows 桌面（锁屏和遮罩功能需要）"
+      ],
+      [
+        "手机",
+        "与电脑同局域网的浏览器，或者可用的隧道"
+      ],
+      [
+        "内置依赖",
+        "仓库自带 bin/cloudflared.exe"
+      ]
+    ],
+    "en": [
+      [
+        "DeepSeek Harness",
+        "0.2.x (v0.3.0 build; 0.3.x not verified)"
+      ],
+      [
+        "System",
+        "Windows desktop (lock and mask need it)"
+      ],
+      [
+        "Phone",
+        "A browser on the same LAN, or a working tunnel"
+      ],
+      [
+        "Bundled",
+        "bin/cloudflared.exe ships with the repository"
+      ]
+    ]
+  },
+  "install": {
+    "zh": [
+      {
+        "t": "装插件",
+        "cmd": "dsh plugin --profile <profile> add github:zhirai-tech/dsh-remote-control#v0.3.0"
+      },
+      {
+        "t": "从本地目录装（可选）",
+        "cmd": "dsh plugin --profile <profile> add \"file:<仓库绝对路径>\"\ndsh <profile> --no-open"
+      },
+      {
+        "t": "启用插件",
+        "d": "重启 profile 后进设置，手动启用，选本地或远程模式。"
+      },
+      {
+        "t": "扫码连接",
+        "d": "用手机浏览器扫插件显示的二维码。服务默认监听 7466 端口。"
+      }
+    ],
+    "en": [
+      {
+        "t": "Install the plugin",
+        "cmd": "dsh plugin --profile <profile> add github:zhirai-tech/dsh-remote-control#v0.3.0"
+      },
+      {
+        "t": "Or from a local folder",
+        "cmd": "dsh plugin --profile <profile> add \"file:<repo-path>\"\ndsh <profile> --no-open"
+      },
+      {
+        "t": "Enable the plugin",
+        "d": "Restart the profile, open settings, enable it manually and pick local or remote mode."
+      },
+      {
+        "t": "Pair with the QR code",
+        "d": "Scan the code shown by the plugin with the phone browser. The service listens on port 7466 by default."
+      }
+    ]
+  },
+  "faq": {
+    "zh": [
+      {
+        "q": "安全性怎么保证？",
+        "a": "插件默认关闭，要手动启用；配对码一次性，配完只存共享密钥；解锁码显示在手机上而不是电脑上；代理会注入本地鉴权，不会把 Harness 的 API token 交给手机。"
+      },
+      {
+        "q": "桌面遮罩等于系统锁屏吗？",
+        "a": "不等于。遮罩只盖住 Harness 窗口，系统级保护还得靠 Windows 自己的锁屏。"
+      },
+      {
+        "q": "远程模式要付费吗？",
+        "a": "不用。自带的 quick tunnel 不要求 Cloudflare 账号或付费套餐，但需要能出网。"
+      },
+      {
+        "q": "支持 Harness 0.3.x 吗？",
+        "a": "这个发布构建只在 0.2.x 上验证过，0.3.x 的兼容性还没测。"
+      }
+    ],
+    "en": [
+      {
+        "q": "How is security handled?",
+        "a": "The plugin is off by default and must be enabled; the pairing code is single use and only a shared secret is stored; unlock codes are shown on the phone, not the desktop; the proxy injects local auth and never hands the Harness API token to the phone."
+      },
+      {
+        "q": "Is the mask the same as a system lock?",
+        "a": "No. It only covers the Harness window; OS-level protection still needs the Windows lock screen."
+      },
+      {
+        "q": "Does remote mode cost anything?",
+        "a": "No. The bundled quick tunnel needs no Cloudflare account or paid plan, but it does need outbound network."
+      },
+      {
+        "q": "Is Harness 0.3.x supported?",
+        "a": "This build was only verified on 0.2.x; 0.3.x compatibility is untested."
+      }
+    ]
+  },
+  "updates": [
+    {
+      "date": "2026-12-17",
+      "version": "v0.3.0",
+      "title": "防休眠与隧道自动重连",
+      "items": [
+        "接管期间阻止电脑休眠",
+        "隧道断了自动重连，不用重新扫码"
+      ]
+    },
+    {
+      "date": "2026-12-03",
+      "version": "v0.2.6",
+      "title": "TOTP 解锁码有效期改为 60 秒",
+      "items": [
+        "配对密钥只用一次",
+        "解锁码只显示在手机上"
+      ]
+    }
+  ],
+  "media": {
+    "cover": "",
+    "screenshots": []
+  },
+  "links": {
+    "repo": "https://github.com/zhirai-tech/dsh-remote-control",
+    "site": "https://zhirai.cloud/#work/dsh-remote-control",
+    "releases": "https://github.com/zhirai-tech/dsh-remote-control/releases"
+  },
+  "updatedAt": "2026-12-17"
+}
