@@ -1,73 +1,107 @@
 # DSH Remote Control
 
-[English](README.md) | [简体中文](README.zh-CN.md) | [Personal Website](https://zhirai.cloud)
+Control DeepSeek Harness from a phone: QR pairing, LAN or tunnel, desktop takeover mask.
 
-Take control of a DeepSeek Harness desktop from a phone browser: pair with a QR code, unlock the desktop with a time-based code, lock the PC, browse workspace files and receive voice alerts.
+<p>
+  <a href="https://zhirai.cloud/#work/dsh-remote-control"><img src="https://img.shields.io/badge/project-zhirai.cloud-0b7285" alt="project"></a>
+  <a href="https://github.com/zhirai-tech/dsh-remote-control/releases"><img src="https://img.shields.io/badge/version-v0.3.0-2f9e44" alt="version"></a>
+  <img src="https://img.shields.io/badge/license-Custom-868e96" alt="license">
+  <img src="https://img.shields.io/badge/access-free-1971c2" alt="access">
+</p>
 
-**Status:** BETA · **Latest release:** [v0.3.0](https://github.com/zhirai-tech/dsh-remote-control/releases/tag/v0.3.0) · **License:** proprietary (UNLICENSED)
+> Project page: https://zhirai.cloud/#work/dsh-remote-control · [Releases](https://github.com/zhirai-tech/dsh-remote-control/releases) · [中文文档](README.zh-CN.md)
 
-> **Compatibility note:** the public v0.3.0 build targets DeepSeek Harness 0.2.x and uses the `connection.authenticatedUrl` API. DSH 0.3 removed that API, so compatibility with DSH 0.3.x has not been verified. A newer 0.4.x source tree exists locally but is not in this repository yet.
+Harness runs on the desktop; when you are away you take over from a phone: scan a QR code and connect over the LAN or through the bundled Cloudflare tunnel.
+
+Once connected the desktop window is covered by a mask and the phone can lock it with one tap; unlocking uses a one-time TOTP code.
 
 ## Features
 
-- Local (LAN) and remote access through a bundled Cloudflare tunnel
-- QR pairing for the phone browser; the desktop shows a takeover mask while connected
-- Time-based unlock code (TOTP) with a one-time pairing secret
-- One-tap PC lock and a phone-side workspace file browser
-- Voice alerts, authorization voice/vibration and phone Wake Lock
-- Prevent-sleep persistence and tunnel auto-reconnect (v0.3.0)
+- LAN direct and Cloudflare tunnel access
+- QR pairing, takeover mask on the desktop once connected
+- TOTP time-limited unlock codes, pairing secret used once
+- One-tap lock and workspace file browsing on the phone
+- Voice alerts, haptics, phone Wake Lock
+- Sleep prevention and tunnel auto-reconnect (v0.3.0)
 
 ## Requirements
 
-- DeepSeek Harness 0.2.x (v0.3.0; see the compatibility note above)
-- Windows desktop for the lock-screen/desktop-mask features
-- A phone browser on the same LAN, or a working Cloudflare tunnel
-- The repository bundles `bin/cloudflared.exe`; see [third-party notices](docs/THIRD-PARTY-NOTICES.md)
+| Item | Requirement |
+| --- | --- |
+| Platforms | Windows / DeepSeek Harness |
+| Stack | Node.js / Cloudflare Tunnel |
+| DeepSeek Harness | 0.2.x (v0.3.0 build; 0.3.x not verified) |
+| System | Windows desktop (lock and mask need it) |
+| Phone | A browser on the same LAN, or a working tunnel |
+| Bundled | bin/cloudflared.exe ships with the repository |
 
 ## Install
 
-```bash
-dsh plugin --profile <profile> add github:zhirai-tech/dsh-remote-control#v0.3.0
-```
+1. **Install the plugin**
 
-Then restart the `profile` you use. For a local clone install:
+   ```bash
+   dsh plugin --profile <profile> add github:zhirai-tech/dsh-remote-control#v0.3.0
+   ```
 
-```bash
-dsh plugin --profile <profile> add "file:<absolute-path-to-this-repo>"
-dsh <profile> --no-open
-```
+2. **Or from a local folder**
 
-After restart, open the plugin's settings, **enable** it explicitly and choose local or remote mode. Scan the QR code shown by the plugin with a phone browser. The service listens on port 7466 by default.
+   ```bash
+   dsh plugin --profile <profile> add "file:<repo-path>"
+   dsh <profile> --no-open
+   ```
 
-## Security
+3. **Enable the plugin** — Restart the profile, open settings, enable it manually and pick local or remote mode.
 
-- Disabled by default; it starts only after the user enables it.
-- The pairing code is one-time; after pairing the plugin stores a shared secret.
-- The unlock code is shown on the phone, not on the desktop.
-- The takeover mask covers the Harness window only; OS-level protection still depends on the system lock screen.
-- The proxy injects local authentication; it does not expose the Harness API token to the phone.
+4. **Pair with the QR code** — Scan the code shown by the plugin with the phone browser. The service listens on port 7466 by default.
 
-## Limitations
+## Usage
 
-- DSH 0.3.x compatibility is not verified for this published build (see above).
-- The desktop mask is not a system-level keyboard lock and is not a hardened sandbox.
-- Remote mode requires outbound network access to Cloudflare; no account or paid plan is required by the bundled quick tunnel.
-- No real UI screenshots are included in this repository snapshot yet.
+- Skip the build: grab the [release package](https://github.com/zhirai-tech/dsh-remote-control/releases/download/v0.3.0/dsh-remote-control-0.3.0.zip)
+- Runs on: Windows / DeepSeek Harness
+- Scan the code shown by the plugin with the phone browser. The service listens on port 7466 by default.
 
-## Documentation and licence
+## FAQ
 
-- [Architecture and security notes](docs/SPEC.md)
-- [Changelog](CHANGELOG.md)
-- [Third-party notices](docs/THIRD-PARTY-NOTICES.md)
+**Q: How is security handled?**
 
-This is a proprietary distribution build, not an open-source repository. See [LICENSE](LICENSE); no permission is granted to copy, modify or redistribute without written permission.
+The plugin is off by default and must be enabled; the pairing code is single use and only a shared secret is stored; unlock codes are shown on the phone, not the desktop; the proxy injects local auth and never hands the Harness API token to the phone.
 
----
+**Q: Is the mask the same as a system lock?**
+
+No. It only covers the Harness window; OS-level protection still needs the Windows lock screen.
+
+**Q: Does remote mode cost anything?**
+
+No. The bundled quick tunnel needs no Cloudflare account or paid plan, but it does need outbound network.
+
+**Q: Is Harness 0.3.x supported?**
+
+This build was only verified on 0.2.x; 0.3.x compatibility is untested.
+
+## Changelog
+
+| Version | Date |
+| --- | --- |
+| `v0.3.0` | 2026-12-17 |
+| `v0.2.6` | 2026-12-03 |
+
+Full history and assets: [Releases](https://github.com/zhirai-tech/dsh-remote-control/releases).
+
+## Known issues
+
+- Verified only on Harness 0.2.x; 0.3.x compatibility is untested.
+- The desktop mask only covers the Harness window, not the system lock screen.
+
+## License
+
+Custom (see LICENSE)
 
 ## Author & Contact
 
-**ZHIRAI · 智睿科技 · Independent Developer**
+ZHIRAI Studio · <https://zhirai.cloud> · [All works](https://zhirai.cloud/#works)
 
-- Website: [zhirai.cloud](https://zhirai.cloud)
-- GitHub: [github.com/zhirai-tech](https://github.com/zhirai-tech)
-- Email: [xtang3125@gmail.com](mailto:xtang3125@gmail.com)
+## More documentation
+
+- [docs/SPEC.md](docs/SPEC.md)
+- [docs/THIRD-PARTY-NOTICES.md](docs/THIRD-PARTY-NOTICES.md)
+- [CHANGELOG.md](CHANGELOG.md)
