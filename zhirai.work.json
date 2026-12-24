@@ -12,6 +12,7 @@
   },
   "version": "0.3.0",
   "status": "maintained",
+  "access": "free",
   "license": "Custom (see LICENSE)",
   "tagline": {
     "zh": "用手机控制 DeepSeek Harness：扫码配对、局域网或隧道、桌面遮罩。",
@@ -159,6 +160,9 @@
       }
     ]
   },
+  "knownIssues": [
+    "只在 Harness 0.2.x 上验证过，0.3.x 未测"
+  ],
   "updates": [
     {
       "date": "2026-12-17",
@@ -179,6 +183,14 @@
       ]
     }
   ],
+  "platforms": [
+    "Windows",
+    "DeepSeek Harness"
+  ],
+  "stack": [
+    "Node.js",
+    "Cloudflare Tunnel"
+  ],
   "media": {
     "cover": "",
     "screenshots": []
@@ -186,7 +198,8 @@
   "links": {
     "repo": "https://github.com/zhirai-tech/dsh-remote-control",
     "site": "https://zhirai.cloud/#work/dsh-remote-control",
-    "releases": "https://github.com/zhirai-tech/dsh-remote-control/releases"
+    "releases": "https://github.com/zhirai-tech/dsh-remote-control/releases",
+    "download": "https://github.com/zhirai-tech/dsh-remote-control/releases/download/v0.3.0/dsh-remote-control-0.3.0.zip"
   },
   "updatedAt": "2026-12-17"
 }
