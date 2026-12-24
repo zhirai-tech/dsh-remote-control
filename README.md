@@ -102,6 +102,7 @@ ZHIRAI Studio · <https://zhirai.cloud> · [All works](https://zhirai.cloud/#wor
 
 ## More documentation
 
+- [STANDARD.md](STANDARD.md)
 - [docs/SPEC.md](docs/SPEC.md)
 - [docs/THIRD-PARTY-NOTICES.md](docs/THIRD-PARTY-NOTICES.md)
 - [CHANGELOG.md](CHANGELOG.md)
